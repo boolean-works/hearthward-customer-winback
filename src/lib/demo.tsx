@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { DEMO_START } from "@/engine/clinic"
 import { advance, commit, fold, RuleError, type Ids, type State } from "@/engine/engine"
 import type { Ev } from "@/engine/types"
+import { seed } from "@/engine/seed"
 import { SEED_VERSION } from "@/engine/version"
 
 /**
@@ -50,19 +51,23 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     setSnap((p) => ({ state: x.state, events: x.log, seedCount: x.seed.length, now: x.clock, visitorCount: x.visitor.length, version: (p?.version ?? 0) + 1 }))
   }, [])
 
+  // The seed ships with the page (about 10 KB of code) and runs once the page has painted, in roughly 60ms.
   useEffect(() => {
-    let live = true
-    import("@/engine/seed").then(({ seed }) => {
-      if (!live) return
-      const events = seed().events
-      let saved: Saved | null = null
-      try { saved = JSON.parse(localStorage.getItem(KEY) ?? "null") } catch { saved = null }
-      if (!saved || saved.v !== SEED_VERSION) saved = null
-      const log = [...events, ...(saved?.visitor ?? [])]
-      world.current = { seed: events, state: fold(log), log, visitor: [...(saved?.visitor ?? [])], clock: saved?.clock ?? DEMO_START }
-      publish()
-    }, () => live && setFailed(true))
-    return () => { live = false }
+    const id = setTimeout(() => {
+      try {
+        const events = seed().events
+        let saved: Saved | null = null
+        try { saved = JSON.parse(localStorage.getItem(KEY) ?? "null") } catch { saved = null }
+        if (!saved || saved.v !== SEED_VERSION) saved = null
+        const log = [...events, ...(saved?.visitor ?? [])]
+        world.current = { seed: events, state: fold(log), log, visitor: [...(saved?.visitor ?? [])], clock: saved?.clock ?? DEMO_START }
+        publish()
+      } catch (e) {
+        console.error(e)
+        setFailed(true)
+      }
+    }, 0)
+    return () => clearTimeout(id)
   }, [publish])
 
   const act = useCallback((cmd: (s: State, now: number, ids: Ids) => Ev[]): ActResult => {

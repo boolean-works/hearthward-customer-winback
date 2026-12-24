@@ -7,6 +7,8 @@ export default defineConfig({
   testDir: "tests",
   timeout: 60_000,
   fullyParallel: true,
+  // Against the live site, fewer parallel browsers: the CDN occasionally times out under nine at once.
+  workers: live ? 4 : undefined,
   retries: 0,
   reporter: [["list"]],
   use: { baseURL, trace: "retain-on-failure" },

@@ -242,7 +242,7 @@ Run with `pnpm test:unit` (node:test via tsx). They cover:
   - audit: every message had an opt-out and went inside local sending hours
   - audit: no client was messaged twice within 7 days
 
-### Playwright: 32 passing locally
+### Playwright: 32 passing locally and 32 passing live
 
 Run with `pnpm test:e2e`, on desktop and Pixel 7. Each public page loads, fits at mobile width, has 44px tap targets and passes axe-core (WCAG 2.2 AA plus structural rules). The flows tested are:
 
@@ -254,6 +254,28 @@ Run with `pnpm test:e2e`, on desktop and Pixel 7. Each public page loads, fits a
 - one-click email unsubscribe
 - the sample CSV import
 - the API guards
+
+Run against the live site with `BASE_URL=https://hearthward-customer-winback.vercel.app pnpm test:e2e`. On 24 December 2026 the first two live runs each had one failure:
+
+- Vercel's CDN timed out serving a script and a font file to one of nine parallel browsers.
+- One mobile run stalled while the separately loaded sample-data script was fetched.
+
+Two changes fixed this. The sample data now ships with the page instead of loading separately, and live runs use 4 browsers instead of 9. The third live run passed 32 of 32.
+
+### Lighthouse (mobile, live site, 24 December 2026)
+
+| Page | Performance | Accessibility | Best practices | SEO |
+| --- | --- | --- | --- | --- |
+| / | 100 | 100 | 100 | 100 |
+| /demo | 98 | 100 | 100 | 100 |
+| /campaigns | 99 | 100 | 100 | 100 |
+| /clients | 98 | 100 | 100 | 100 |
+| /consent | 97 | 100 | 100 | 100 |
+| /import | 98 | 100 | 100 | 100 |
+| /results | 98 | 100 | 100 | 100 |
+| /how-it-works | 100 | 100 | 100 | 100 |
+
+Lighthouse 13.7.0, mobile emulation with default throttling. LCP was 1.0 s on every page and CLS was 0.
 
 ## Name check
 
