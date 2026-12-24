@@ -1,26 +1,91 @@
 @import "tailwindcss";
+@import "flowbite-react/plugin/tailwindcss";
+@source "../../.flowbite-react/class-list.json";
 
+/* Hearthward: evergreen and marigold on warm paper. Flowbite reads --primary-*; the rest is Hearthward's own. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --primary-50: #eef7f3;
+  --primary-100: #d5ece3;
+  --primary-200: #acd9c7;
+  --primary-300: #7bbfa5;
+  --primary-400: #4ea283;
+  --primary-500: #2f8467;
+  --primary-600: #226b54;
+  --primary-700: #1b5746;
+  --primary-800: #164537;
+  --primary-900: #11352b;
+  --paper: #fbf7f0;
+  --ink: #1e2a26;
+  --muted: #4c5a55;
+  --line: #e2dacb;
+  --marigold: #e8a33d;
+  --marigold-soft: #fcefd6;
+  --marigold-ink: #7a4a06;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-mulish), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-literata), Georgia, serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-marigold: var(--marigold);
+  --color-marigold-soft: var(--marigold-soft);
+  --color-marigold-ink: var(--marigold-ink);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@layer base {
+html { background: var(--paper); color: var(--ink); -webkit-text-size-adjust: 100%; }
+body { font-family: var(--font-sans); line-height: 1.55; overflow-x: hidden; }
+h1, h2, h3, .serif { font-family: var(--font-serif); letter-spacing: -0.01em; color: var(--ink); }
+h1 { font-size: clamp(1.9rem, 4.6vw, 3rem); line-height: 1.12; font-weight: 600; }
+h2 { font-size: clamp(1.35rem, 2.6vw, 1.8rem); line-height: 1.2; font-weight: 600; }
+h3 { font-size: 1.12rem; line-height: 1.3; font-weight: 600; }
+.mono, .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+.wrap { width: 100%; max-width: 72rem; margin: 0 auto; padding: 0 1.1rem; }
+/* Links inside running text stay underlined so they don't rely on colour alone. */
+main :is(p, li, td, dd, summary) a:not([data-btn]), .site-foot a { color: var(--primary-700); text-decoration: underline; text-underline-offset: 2px; }
+main :is(p, li, td, dd) a:not([data-btn]):hover { color: var(--primary-900); }
+.skip { position: absolute; left: -999px; top: 0; background: var(--ink); color: #fff; padding: 0.7rem 1rem; z-index: 60; }
+.skip:focus { left: 0.5rem; top: 0.5rem; }
+
+:focus-visible { outline: 3px solid var(--marigold); outline-offset: 2px; }
+
+/* 44px targets for every control. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea { min-height: 44px; }
+input[type="file"] { min-height: 44px; }
+input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; }
+.tap { min-height: 44px; display: inline-flex; align-items: center; }
+
+.card { background: #fff; border: 1px solid var(--line); border-radius: 0.9rem; }
+.chip { display: inline-flex; align-items: center; gap: 0.3rem; border-radius: 999px; padding: 0.12rem 0.6rem; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+.chip-ok { background: var(--primary-50); color: var(--primary-800); border: 1px solid var(--primary-200); }
+.chip-no { background: #f4f1ec; color: #4a4540; border: 1px solid #ddd5c8; }
+.chip-stop { background: #fdecec; color: #8f1d1d; border: 1px solid #f3c4c4; }
+.chip-demo { background: var(--marigold-soft); color: var(--marigold-ink); border: 1px solid #f1d29b; }
+
+.sample-bar { background: var(--marigold-soft); border-bottom: 1px solid #f1d29b; color: #4d3305; }
+.clock { background: var(--primary-900); color: #fff; position: sticky; top: 0; z-index: 30; }
+.clock .inner { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.45rem 1.1rem; }
+.clock .label { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; color: var(--primary-200); }
+.clock .time { font-family: var(--font-mono); font-weight: 500; }
+.clock button { min-height: 44px; padding: 0 0.85rem; border-radius: 0.55rem; border: 1px solid rgba(255,255,255,0.35); color: #fff; font-weight: 600; font-size: 0.9rem; }
+.clock button:hover:not(:disabled) { background: rgba(255,255,255,0.12); }
+.clock button:disabled { opacity: 0.55; }
+.clock .next { font-size: 0.88rem; color: var(--primary-100); }
+
+.table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 0.8rem; background: #fff; }
+.table-wrap table { min-width: 100%; }
+@media (max-width: 640px) { .table-wrap th, .table-wrap td { padding: 0.6rem 0.75rem; } }
+h1[tabindex="-1"], h2[tabindex="-1"] { outline: none; }
+.bubble { white-space: pre-wrap; overflow-wrap: anywhere; }
+.stat { font-family: var(--font-serif); font-size: clamp(1.7rem, 3.5vw, 2.3rem); font-weight: 600; line-height: 1.1; color: var(--primary-800); }
+.muted { color: var(--muted); }
+.kicker { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--primary-700); }
 }
